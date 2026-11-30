@@ -320,7 +320,8 @@ add_executable(rapfi
 set_target_properties(rapfi PROPERTIES OUTPUT_NAME "pbrain-rapfi")
 
 # Android only executes files the package manager extracted into the app's
-# nativeLibraryDir, and it only extracts entries named lib*.so.
+# nativeLibraryDir, and it only extracts entries named lib*.so. Ship the gomocup
+# executable under that name; it is still an ordinary PIE executable.
 if(ANDROID)
     set_target_properties(rapfi PROPERTIES
         OUTPUT_NAME "engine" PREFIX "lib" SUFFIX ".so")
@@ -611,6 +612,7 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "C
             target_link_libraries(rapfi PRIVATE -static)
         elseif(ANDROID)
             # Bionic implements pthread inside libc: there is no libpthread
+            # to link against, and asking for one fails the link outright.
             target_link_libraries(rapfi PRIVATE atomic)
         elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
             target_link_libraries(rapfi PRIVATE pthread)
